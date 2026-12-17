@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <title>REED Abbreviations Dictionary</title>
   <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css"/>
   <link rel="stylesheet" href="https://cdn.datatables.net/responsive/2.5.0/css/responsive.dataTables.min.css"/>
@@ -98,6 +99,9 @@ h2 {
   font-weight: 700;
 }
 
+/* Wide screens: the page is 80% of the window plus 50px gutters either side.
+   Narrow screens (see the media query below) drop the 80% cap and shrink the
+   gutters, so a phone is not left with a strip of content between wide margins. */
 .content-wrap {
   max-width: 80%;
   margin: 0 auto;
@@ -113,6 +117,29 @@ h2 {
   font-size: 1em;
 }
 
+@media (max-width: 900px) {
+  .site-header {
+    padding: 20px 16px;
+  }
+  .site-header h2 {
+    font-size: 1.8em;
+  }
+  .content-wrap,
+  .version-note {
+    max-width: none;
+    padding: 0 12px;
+  }
+  .intro-panel,
+  .table-panel {
+    padding: 14px 12px 18px 12px;
+  }
+  /* extra class in the selector so this beats the later ".intro-panel ul" rule */
+  .content-wrap .intro-panel ul {
+    columns: 1;
+    -webkit-columns: 1;
+  }
+}
+
 /* =========================================================
    4. CONTENT PANELS (intro text, table container)
    ========================================================= */
@@ -121,7 +148,7 @@ h2 {
   margin: 0 0 12px 0;
   font-size: 1em;
   color: var(--reed-text);
-  word-break:anywhere;
+  overflow-wrap: anywhere; /* was "word-break: anywhere", which is not a valid value; lets the long GitHub URL wrap on phones */
 }
 .intro-panel p:last-child { margin-bottom: 0; }
 .intro-panel ul {
@@ -221,12 +248,6 @@ thead input:focus, thead select:focus {
     table-layout: auto;
 }
 
-@media (max-width: 950px) {
-    .table-panel {
-       max-width: 800px;
-    }
-}
-
 /* Horizontal alignment: center by default for all cells (th and td) */
 table.dataTable th,
 table.dataTable td {
@@ -240,11 +261,10 @@ table.dataTable tbody td {
   border-right: 1px solid var(--reed-border);
   vertical-align: top;
 }
-/* NOTE: also declared as a duplicate elsewhere in the original file;
-   merged here. See flag #2 above re: redundancy with .references-col. */
+/* The last column (ID) has no right-hand border. References is no longer the last
+   column, so left-alignment is left entirely to td.references-col below. */
 table.dataTable tbody td:last-child {
   border-right: none;
-  text-align: left;
 }
 
 table.dataTable thead th {
@@ -265,7 +285,7 @@ table.dataTable thead tr.filters th:last-child {
 /* Exception: References column body cells stay left-aligned;
    its header stays centered (handled by the general rule above,
    since the header th does not carry this class). */
-td.references-col {
+table.dataTable tbody td.references-col {
   text-align: left;
 }
 
@@ -331,15 +351,41 @@ td.references-col {
     overflow-wrap: anywhere;
     word-break: break-word;
 }
-td.references-col a {
+td.references-col a,
+.refs a {
     overflow-wrap: anywhere;
     word-break: break-word;
     color: var(--reed-maroon);
     text-decoration: none;
     border-bottom: 1px solid transparent;
 }
-td.references-col a:hover {
+td.references-col a:hover,
+.refs a:hover {
     border-bottom-color: var(--reed-maroon);
+}
+/* The References HTML is wrapped in <div class="refs">, so it is styled the same in the
+   table cell and in the expanded row that the responsive extension shows on narrow screens. */
+/* Expanded row on narrow screens (responsive extension): left-align instead of centring */
+ul.dtr-details {
+    text-align: left;
+}
+/* "x2" after a record link: the form occurs twice in that record */
+.refs .ref-count {
+    color: var(--reed-muted);
+    font-size: 0.9em;
+}
+/* Long reference lists show the first few records, then fold the rest away */
+details.refs-more {
+    margin-top: 4px;
+}
+details.refs-more summary {
+    color: var(--reed-maroon);
+    cursor: pointer;
+    font-weight: 600;
+}
+details.refs-more summary:focus {
+    outline: 2px solid var(--reed-maroon);
+    outline-offset: 2px;
 }
 
 /* =========================================================
@@ -438,12 +484,14 @@ td.references-col a:hover {
     font-size: 0.82em;
   }
 }
-/* Current (active) page button: white number, maroon background */
+/* Current (active) page button: white number, maroon background.
+   (This was var(--reed-text), dark grey on maroon, a contrast ratio of only 2.0:1;
+   white on this maroon is 7.2:1.) */
 .dataTables_wrapper .dataTables_paginate .paginate_button.current,
 .dataTables_wrapper .dataTables_paginate .paginate_button.current:hover {
   background: var(--reed-maroon) !important;
   border-color: var(--reed-maroon) !important;
-  color: var(--reed-text) !important;
+  color: #ffffff !important;
   font-weight:600;
 }
 
@@ -477,7 +525,7 @@ div.custom-spinner {
 
 .hideable {
   overflow: hidden;
-  max-height: 500px; /* generous enough to fit the content when expanded */
+  max-height: 1500px; /* generous enough to fit the content when expanded, including on a narrow screen where the text wraps onto more lines */
   transition: max-height 0.35s ease, opacity 0.25s ease;
   opacity: 1;
 }
@@ -547,7 +595,7 @@ div.custom-spinner {
         <li>Yorkshire North Riding (yksnr)</li>
       </ul>
 
-      <p class="hint-note">You can sort and filter by each column or generally overall. <br/>If you want to filter the expansion column for an expanded word containing certain non-contiguous letters, separate them by a space, e.g. 'a p i', and it should find them in any order.</p>
+      <p class="hint-note">You can sort and filter by each column or generally overall. <br/>The Expansion column can be searched by the expanded word ('item'), by the form as the scribe wrote it ('itm'), or with the brackets ('it(e)m'). If you want to find words containing certain non-contiguous letters, separate them by a space, e.g. 'a p i', and it should find them in any order.</p>
     </div>
      <button type="button" class="intro-toggle" id="introToggle" aria-expanded="true" aria-controls="introHideable">
     Show less <span class="toggle-arrow">▲</span>
@@ -558,11 +606,11 @@ div.custom-spinner {
       <table id="dictionaryTable" class="display responsive" style="width:100%">
         <thead>
           <tr>
-            <th>ID</th>
-            <th>Language</th>
             <th>Expansion</th>
             <th>Frequency</th>
+            <th>Language</th>
             <th>References</th>
+            <th>ID</th>
           </tr>
           <tr class="filters">
             <th></th>
@@ -597,19 +645,90 @@ div.custom-spinner {
 </script>
   <script>
     $(document).ready(function() {
-    
-    
+
+        // ------------------------------------------------------------------
+        // Column order. To reorder the columns, change the <thead> above, the
+        // "columns" array below, and these indexes (the first column is 0).
+        // ------------------------------------------------------------------
+        var COL_EXPANSION = 0, COL_FREQUENCY = 1, COL_LANGUAGE = 2, COL_REFERENCES = 3, COL_ID = 4;
 
         // Which column index gets a dropdown instead of a text input
-        var DROPDOWN_COLUMNS = [1]; // "Language" is column index 1
+        var DROPDOWN_COLUMNS = [COL_LANGUAGE];
+
+        // A References cell shows this many records, then folds the rest away
+        var REFS_SHOWN = 5;
+
+        var RECORD_URL = 'https://ereed.org/records/';
 
         // Declared BEFORE DataTable() is called, so createdCell always has
         // a valid object to read from -- even for cells rendered synchronously
         // during initialization, before initComplete has run.
         var langColorMap = {};
 
+        // ------------------------------------------------------------------
+        // abbr.json holds data, not markup (see generateJSON.xsl); the cell
+        // contents are built here. DataTables asks a render function for a
+        // different version of the value depending on what it is doing with it:
+        //   'display'       the HTML shown in the cell
+        //   'filter'        the text that searches are matched against
+        //   'sort' / 'type' the text that rows are ordered by
+        // ------------------------------------------------------------------
+        function esc(s) {
+            return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+                            .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        // parts: a list of segments in reading order. A string is letters the scribe
+        // wrote; a one-element array, e.g. ["e"], is letters the editors supplied to
+        // expand the abbreviation. So ["It", ["e"], "m"] is "Item", written "Itm".
+        function renderExpansion(parts, type) {
+            var html = '', bracketed = '', expanded = '', written = '';
+            parts.forEach(function (p) {
+                if (Array.isArray(p)) {
+                    html      += '<span class="ex">(' + esc(p[0]) + ')</span>';
+                    bracketed += '(' + p[0] + ')';
+                    expanded  += p[0];
+                } else {
+                    html      += esc(p);
+                    bracketed += p;
+                    expanded  += p;
+                    written   += p;
+                }
+            });
+            if (type === 'display') { return html; }
+            // Searching: match the expanded word ("item"), the word as written ("itm")
+            // or the bracketed display form ("it(e)m"), all case-insensitively.
+            if (type === 'filter')  { return bracketed + ' ' + expanded + ' ' + written; }
+            // Sorting: by the expanded word, so "a(b)c" no longer sorts ahead of "aa" just
+            // because "(" sorts before letters; the bracketed form breaks ties.
+            return (expanded + ' ' + bracketed).toLowerCase();
+        }
+
+        function recordLink(id) {
+            if (!id) { return '(unknown record)'; }
+            return '<a href="' + RECORD_URL + encodeURIComponent(id) + '/" target="_blank" rel="noopener">' +
+                   esc(id) + '</a>';
+        }
+
+        // refs: a list of [record id, times the form occurs in that record]
+        function renderReferences(refs, type) {
+            if (type === 'filter') { return refs.map(function (r) { return r[0]; }).join(' '); }
+            if (type !== 'display') { return refs.length ? refs[0][0] : ''; }
+
+            function item(r) {
+                return recordLink(r[0]) + (r[1] > 1 ? ' <span class="ref-count">&times;' + r[1] + '</span>' : '');
+            }
+            var html = '<div class="refs">' + refs.slice(0, REFS_SHOWN).map(item).join(', ');
+            var rest = refs.slice(REFS_SHOWN);
+            if (rest.length) {
+                html += '<details class="refs-more"><summary>and ' + rest.length + ' more record' +
+                        (rest.length === 1 ? '' : 's') + '</summary>' + rest.map(item).join(', ') + '</details>';
+            }
+            return html + '</div>';
+        }
+
         // 1. Build empty placeholder cells for text inputs now;
-        //    the dropdown for column 1 is built later, once data has loaded.
+        //    the dropdown for the Language column is built later, once data has loaded.
         $('#dictionaryTable thead tr.filters th').each(function(i) {
             if (DROPDOWN_COLUMNS.indexOf(i) === -1) {
                 var title = $('#dictionaryTable thead tr:first th').eq(i).text();
@@ -618,6 +737,16 @@ div.custom-spinner {
             }
             // else: leave empty for now, filled in initComplete below
         });
+
+        // The second header row holds one filter cell per column. When the responsive
+        // extension hides a column on a narrow screen it hides that column's header cell
+        // in the first row only, so hide the matching filter cell as well.
+        function syncFilterCells() {
+            var headers = $('#dictionaryTable thead tr:first th');
+            $('#dictionaryTable thead tr.filters th').each(function (i) {
+                $(this).css('display', headers.eq(i).css('display') === 'none' ? 'none' : '');
+            });
+        }
 
         // 2. Initialize DataTable
         var table = $('#dictionaryTable').DataTable({
@@ -629,35 +758,38 @@ div.custom-spinner {
               "search": "Filter:",
               "searchPlaceholder": "Search all columns at once...",
               "loadingRecords": '<div class="custom-spinner"><p>Loading REED Abbreviations...Please Wait</p></div>'},
-            "order": [[ 2, "asc" ]],
+            "order": [[ COL_EXPANSION, "asc" ]],
             "autoWidth": false,
             "responsive": true,
             "dom": "<'top-controls'<'top-controls-row'lf><'top-controls-page'p>>t<'bottom-controls'<'bottom-controls-page'p><'bottom-controls-row'lif>>",
             "columnDefs": [
                 // responsivePriority: lower number = hidden LATER (kept visible longer)
                 // as the screen narrows. Adjust these to taste.
-                { "targets": 0, "width": "90px", "responsivePriority": 3 },   // ID
+                { "targets": COL_EXPANSION, "width": "300px", "className": "expansion-col", "responsivePriority": 1 },
+                { "targets": COL_FREQUENCY, "width": "60px", "className": "frequency-col", "responsivePriority": 2 },
                 {
-                    "targets": 1,
+                    "targets": COL_LANGUAGE,
                     "width": "100px",
-                    "responsivePriority": 2,                                  // Language
+                    "responsivePriority": 3,
                     "createdCell": function (td, cellData) {
                         $(td).css('background-color', langColorMap[cellData] || '#eeeeee');
                     }
                 },
-                { "targets": 2, "width": "300px", "className": "expansion-col", "responsivePriority": 1 }, // Expansion
-                { "targets": 3, "width": "60px", "className": "frequency-col", "responsivePriority": 4 },   // Frequency
-                { "targets": 4, "width": "200px", "className": "references-col","responsivePriority": 5 }   // References
+                { "targets": COL_REFERENCES, "width": "200px", "className": "references-col", "responsivePriority": 4 },
+                { "targets": COL_ID, "width": "90px", "responsivePriority": 5 }
             ],
             "columns": [
-                { "data": "id" },
-                { "data": "language" },
-                { "data": "expansion" },
+                // "type": "string" stops DataTables guessing the type from the rendered values
+                { "data": "expansion", "type": "string", "render": renderExpansion },
                 { "data": "frequency" },
-                { "data": "references" }
+                { "data": "language" },
+                { "data": "references", "type": "string", "render": renderReferences },
+                { "data": "id" }
             ],
             "initComplete": function () {
                 var api = this.api();
+                syncFilterCells();
+                setTimeout(syncFilterCells, 0);
 
                 api.columns().every(function () {
                     var column = this;
@@ -705,6 +837,8 @@ div.custom-spinner {
                 });
             }
         });
+
+        table.on('responsive-resize draw', syncFilterCells);
     });
   </script>
 </body>
