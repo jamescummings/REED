@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <title>REED Abbreviations Dictionary</title>
   <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css"/>
-  <link rel="stylesheet" href="https://cdn.datatables.net/responsive/2.5.0/css/responsive.dataTables.min.css"/>
   <style>
   /* CSS reorganised from my mess by Claude when I asked it to. Maybe it is good for something. */
 /* =========================================================
@@ -363,11 +362,9 @@ td.references-col a:hover,
 .refs a:hover {
     border-bottom-color: var(--reed-maroon);
 }
-/* The References HTML is wrapped in <div class="refs">, so it is styled the same in the
-   table cell and in the expanded row that the responsive extension shows on narrow screens. */
-/* Expanded row on narrow screens (responsive extension): left-align instead of centring */
-ul.dtr-details {
-    text-align: left;
+/* IDs such as lat-0005 are short; keep each on one line */
+td.id-col {
+    white-space: nowrap;
 }
 /* "x2" after a record link: the form occurs twice in that record */
 .refs .ref-count {
@@ -603,7 +600,7 @@ div.custom-spinner {
     </div>
 
     <div class="table-panel">
-      <table id="dictionaryTable" class="display responsive" style="width:100%">
+      <table id="dictionaryTable" class="display" style="width:100%">
         <thead>
           <tr>
             <th>Expansion</th>
@@ -629,7 +626,6 @@ div.custom-spinner {
 
   <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
   <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
-  <script src="https://cdn.datatables.net/responsive/2.5.0/js/dataTables.responsive.min.js"></script>
   <script>
   document.addEventListener('DOMContentLoaded', function () {
     var toggle = document.getElementById('introToggle');
@@ -743,16 +739,6 @@ div.custom-spinner {
             // else: leave empty for now, filled in initComplete below
         });
 
-        // The second header row holds one filter cell per column. When the responsive
-        // extension hides a column on a narrow screen it hides that column's header cell
-        // in the first row only, so hide the matching filter cell as well.
-        function syncFilterCells() {
-            var headers = $('#dictionaryTable thead tr:first th');
-            $('#dictionaryTable thead tr.filters th').each(function (i) {
-                $(this).css('display', headers.eq(i).css('display') === 'none' ? 'none' : '');
-            });
-        }
-
         // 2. Initialize DataTable
         var table = $('#dictionaryTable').DataTable({
             "ajax": "abbr.json",
@@ -765,23 +751,22 @@ div.custom-spinner {
               "loadingRecords": '<div class="custom-spinner"><p>Loading REED Abbreviations...Please Wait</p></div>'},
             "order": [[ COL_EXPANSION, "asc" ]],
             "autoWidth": false,
-            "responsive": true,
+            // All five columns are always shown. When the screen is too narrow for them,
+            // the table scrolls sideways (swipe on a phone) rather than hiding columns.
+            "scrollX": true,
             "dom": "<'top-controls'<'top-controls-row'lf><'top-controls-page'p>>t<'bottom-controls'<'bottom-controls-page'p><'bottom-controls-row'lif>>",
             "columnDefs": [
-                // responsivePriority: lower number = hidden LATER (kept visible longer)
-                // as the screen narrows. Adjust these to taste.
-                { "targets": COL_EXPANSION, "width": "300px", "className": "expansion-col", "responsivePriority": 1 },
-                { "targets": COL_FREQUENCY, "width": "60px", "className": "frequency-col", "responsivePriority": 2 },
+                { "targets": COL_EXPANSION, "width": "300px", "className": "expansion-col" },
+                { "targets": COL_FREQUENCY, "width": "60px", "className": "frequency-col" },
                 {
                     "targets": COL_LANGUAGE,
                     "width": "100px",
-                    "responsivePriority": 3,
                     "createdCell": function (td, cellData) {
                         $(td).css('background-color', langColorMap[cellData] || '#eeeeee');
                     }
                 },
-                { "targets": COL_REFERENCES, "width": "200px", "className": "references-col", "responsivePriority": 4 },
-                { "targets": COL_ID, "width": "90px", "responsivePriority": 5 }
+                { "targets": COL_REFERENCES, "width": "200px", "className": "references-col" },
+                { "targets": COL_ID, "width": "90px", "className": "id-col" }
             ],
             "columns": [
                 // "type": "string" stops DataTables guessing the type from the rendered values
@@ -793,8 +778,6 @@ div.custom-spinner {
             ],
             "initComplete": function () {
                 var api = this.api();
-                syncFilterCells();
-                setTimeout(syncFilterCells, 0);
 
                 api.columns().every(function () {
                     var column = this;
@@ -842,8 +825,6 @@ div.custom-spinner {
                 });
             }
         });
-
-        table.on('responsive-resize draw', syncFilterCells);
     });
   </script>
 </body>

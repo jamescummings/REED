@@ -148,8 +148,8 @@ the options):
 
 ## The web page
 
-`abbr.html` uses [DataTables](https://datatables.net) 1.13.6 with its
-Responsive extension 2.5.0 and jQuery 3.7.0, all loaded from CDNs.
+`abbr.html` uses [DataTables](https://datatables.net) 1.13.6 and jQuery 3.7.0,
+both loaded from CDNs.
 
 To try it locally, serve the folder over HTTP, because most browsers will not
 let a page opened straight from disk load `abbr.json`:
@@ -174,8 +174,8 @@ What the table does:
   occurs several times in it. After five records the rest are folded into an
   "and N more records" disclosure. The long lists are searchable whether they
   are folded or not.
-- **On narrow screens** the Responsive extension hides the less important
-  columns; tap the arrow at the start of a row to see them.
+- **On narrow screens** all five columns stay visible and the table scrolls
+  sideways: swipe it to reach Language, References and ID.
 
 To change the column order, change the `<thead>` in `abbr.html`, the `COL_…`
 indexes at the top of the script, and the order of the `columns` array. The
