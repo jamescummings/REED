@@ -167,8 +167,9 @@ What the table does:
   word as the scribe wrote it (`itm`) or the bracketed form (`it(e)m`), in any
   case. Separate several fragments with spaces to find them in any order:
   `a p i`. The "Filter" box at the top searches every column.
-- **Sorting the Expansion column** is by the expanded word, so `a(b)c` sorts
-  as `abc`.
+- **Sorting the Expansion column** ignores parentheses, so `abb(at)e` sorts as
+  `abbate`. Forms that do not start with a letter, such as the numbers, come
+  last.
 - **References** list each record once, with `×2` and so on when the form
   occurs several times in it. After five records the rest are folded into an
   "and N more records" disclosure. The long lists are searchable whether they

@@ -699,9 +699,14 @@ div.custom-spinner {
             // Searching: match the expanded word ("item"), the word as written ("itm")
             // or the bracketed display form ("it(e)m"), all case-insensitively.
             if (type === 'filter')  { return bracketed + ' ' + expanded + ' ' + written; }
-            // Sorting: by the expanded word, so "a(b)c" no longer sorts ahead of "aa" just
-            // because "(" sorts before letters; the bracketed form breaks ties.
-            return (expanded + ' ' + bracketed).toLowerCase();
+            // Sorting: as if there were no parentheses (the editors' brackets, doubled
+            // ones such as "((sic.))", or any inside the text), so "abb(at)e" sorts as
+            // "abbate". Forms that do not start with a letter (the numbers, such as
+            // "2u(m)") go after all the words: the leading 0 or 1 puts them in a group
+            // of their own. The bracketed form breaks ties.
+            var base = expanded.replace(/[()]/g, '').toLowerCase();
+            var group = /^\p{L}/u.test(base) ? '0' : '1';
+            return group + base + ' ' + bracketed.toLowerCase();
         }
 
         function recordLink(id) {
